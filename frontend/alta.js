@@ -1,200 +1,139 @@
-async function gerarPDF() {
 
-    const { jsPDF } = window.jspdf;
+document.addEventListener("DOMContentLoaded", () => {
 
-    const doc = new jsPDF();
+    const params = new URLSearchParams(window.location.search);
 
-    const paciente = document.getElementById("nome").value;
-    const diagnostico = document.getElementById("diagnostico").value;
-    const dataAlta = document.getElementById("dataAlta").value;
-    const medicacao = document.getElementById("medicacao").value;
-    const observacoes = document.getElementById("observacoes").value;
+    function preencher(id, parametro, padrao = "") {
+        const elemento = document.getElementById(id);
 
+        if (elemento) {
+            elemento.value = params.get(parametro) || padrao;
+        }
+    }
 
-    // Carregar logo do hospital
-    const logo = new Image();
+    // IDENTIFICAÇÃO
+    preencher("nome", "nome");
 
-    logo.src = "img/logo roxo.jpg";
+    // TRIAGEM
+    preencher("sintoma", "sintoma", "Não informado");
+    preencher("temperatura", "temperatura", "Não informada");
+    preencher("risco", "risco", "Não informado");
+    preencher("alergia", "alergia", "Não informada");
+    preencher("observacaoTriagem", "observacaoTriagem", "Nenhuma");
 
+    // CONSULTA MÉDICA
+    preencher("diagnostico", "diagnostico");
 
-    logo.onload = function () {
+    const medicacao = params.get("medicacao") || "";
+    const quantidade = params.get("quantidade") || "";
 
+    document.getElementById("medicacao").value =
+        medicacao
+            ? medicacao + (quantidade ? " - Quantidade: " + quantidade : "")
+            : "Não informada";
 
-        // =========================
-        // LOGO
-        // =========================
+    preencher("observacoes", "observacoes");
 
-        doc.addImage(
-            logo,
-            "JPEG",
-            15,
-            10,
-            35,
-            35
-        );
+    // DATA ATUAL
+    const hoje = new Date();
+    const dataLocal = [
+        hoje.getFullYear(),
+        String(hoje.getMonth() + 1).padStart(2, "0"),
+        String(hoje.getDate()).padStart(2, "0")
+    ].join("-");
 
+    document.getElementById("dataAlta").value = dataLocal;
 
-        // =========================
-        // CABEÇALHO
-        // =========================
-
-        doc.setFont("helvetica", "bold");
-
-        doc.setFontSize(20);
-        doc.text(
-            "HOSPITAL PRO",
-            60,
-            25
-        );
-
-
-        doc.setFontSize(15);
-
-        doc.text(
-            "RELATÓRIO DE ALTA MÉDICA",
-            60,
-            35
-        );
+});
 
 
-        doc.line(
-            15,
-            50,
-            195,
-            50
-        );
+// REGISTRAR ALTA NO SISTEMA
+async function registrarAlta() {
 
+    const dados = {
+        paciente: document.getElementById("nome").value.trim(),
+        nome: document.getElementById("nome").value.trim(),
 
-        // =========================
-        // INFORMAÇÕES
-        // =========================
+        diagnostico: document.getElementById("diagnostico").value.trim(),
 
+        dataAlta: document.getElementById("dataAlta").value,
 
-        doc.setFont("helvetica", "normal");
+        medicacao: document.getElementById("medicacao").value.trim(),
 
-        doc.setFontSize(12);
+        observacoes: document.getElementById("observacoes").value.trim(),
 
+        sintoma: document.getElementById("sintoma").value,
 
-        doc.text(
-            "Paciente: " + paciente,
-            20,
-            70
-        );
+        temperatura: document.getElementById("temperatura").value,
 
+        risco: document.getElementById("risco").value,
 
-        doc.text(
-            "Data da Alta: " + dataAlta,
-            20,
-            80
-        );
+        alergia: document.getElementById("alergia").value,
 
-
-
-        doc.text(
-            "Diagnóstico:",
-            20,
-            100
-        );
-
-
-        doc.text(
-            doc.splitTextToSize(
-                diagnostico,
-                165
-            ),
-            20,
-            108
-        );
-
-
-
-        doc.text(
-            "Medicação:",
-            20,
-            140
-        );
-
-
-        doc.text(
-            doc.splitTextToSize(
-                medicacao,
-                165
-            ),
-            20,
-            148
-        );
-
-
-
-        doc.text(
-            "Observações:",
-            20,
-            180
-        );
-
-
-        doc.text(
-            doc.splitTextToSize(
-                observacoes,
-                165
-            ),
-            20,
-            188
-        );
-
-
-
-        // =========================
-        // ASSINATURA
-        // =========================
-
-
-        doc.line(
-            60,
-            250,
-            150,
-            250
-        );
-
-
-        doc.text(
-            "Assinatura do Médico",
-            80,
-            260
-        );
-
-
-
-        // =========================
-        // RODAPÉ
-        // =========================
-
-
-        doc.setFontSize(10);
-
-        doc.text(
-            "Hospital Pro - Sistema Hospitalar",
-            20,
-            285
-        );
-
-
-
-        // Salvar PDF
-
-        doc.save(
-            "Alta_" + paciente + ".pdf"
-        );
-
+        observacaoTriagem: document.getElementById("observacaoTriagem").value
     };
 
+    const mensagem = document.getElementById("mensagem");
 
-    logo.onerror = function () {
+    if (!dados.paciente) {
+        mensagem.textContent = "Paciente não identificado.";
+        mensagem.style.display = "block";
+        return;
+    }
 
-        alert(
-            "Erro ao carregar a logo. Verifique se o arquivo está em img/logo roxo.jpg"
-        );
+    if (!dados.dataAlta) {
+        mensagem.textContent = "Informe a data da alta.";
+        mensagem.style.display = "block";
+        return;
+    }
 
-    };
+    try {
+
+        const resposta = await fetch("/alta", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(dados)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                resultado.erro || "Não foi possível registrar a alta."
+            );
+        }
+
+        mensagem.textContent = "✓ Alta registrada com sucesso!";
+        mensagem.style.background = "#dcfce7";
+        mensagem.style.color = "#166534";
+        mensagem.style.display = "block";
+
+    } catch (erro) {
+
+        mensagem.textContent = erro.message;
+        mensagem.style.background = "#fee2e2";
+        mensagem.style.color = "#991b1b";
+        mensagem.style.display = "block";
+
+    }
+
+}
+
+
+// IMPRIMIR OU SALVAR COMO PDF
+function gerarPDF() {
+
+    const nome = document.getElementById("nome").value;
+
+    if (!nome) {
+        alert("Não existe paciente identificado nesta ficha.");
+        return;
+    }
+
+    window.print();
 
 }
