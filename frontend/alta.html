@@ -1,11 +1,80 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alta do Paciente</title>
+    <title>Alta do Paciente - Hospital Pro</title>
 
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px 15px;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 500;
+        }
+
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #8525e8, #a020e8);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #mensagem {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 7px;
+            display: none;
+        }
+    </style>
 </head>
 
 <body>
@@ -14,26 +83,26 @@
 
     <h1>Alta do Paciente</h1>
 
-    <form>
+    <form id="formAlta">
 
-        <label for="nome">Nome do Paciente:</label><br>
-        <input type="text" id="nome" name="nome"><br><br>
+        <label>Nome do Paciente:</label>
+        <input type="text" id="nome" required readonly>
 
-        <label for="diagnostico">Diagnóstico:</label><br>
-        <textarea id="diagnostico" name="diagnostico"></textarea><br><br>
+        <label>Diagnóstico:</label>
+        <textarea id="diagnostico"></textarea>
 
-        <label for="dataAlta">Data da Alta:</label><br>
-        <input type="date" id="dataAlta" name="dataAlta"><br><br>
+        <label>Data da Alta:</label>
+        <input type="date" id="dataAlta" required>
 
-        <label for="medicacao">Medicação:</label><br>
-        <textarea id="medicacao" name="medicacao"></textarea><br><br>
+        <label>Medicação:</label>
+        <textarea id="medicacao"></textarea>
 
-        <label for="observacoes">Observações:</label><br>
-        <textarea id="observacoes" name="observacoes"></textarea><br><br>
+        <label>Observações:</label>
+        <textarea id="observacoes"></textarea>
 
-        <button type="submit">
-            Registrar Alta
-        </button>
+        <div id="mensagem"></div>
+
+        <button type="submit">Registrar Alta</button>
 
         <button type="button" onclick="gerarPDF()">
             📄 Baixar PDF da Alta
@@ -44,7 +113,6 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 <script src="alta.js"></script>
 
 </body>
