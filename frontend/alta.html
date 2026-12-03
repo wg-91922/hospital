@@ -2,117 +2,407 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alta do Paciente - Hospital Pro</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="css/style.css">
+<title>Documento de Alta Médica - Hospital Pro</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 30px 15px;
-            color: #334155;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        .container {
-            max-width: 600px;
-            margin: 20px auto;
-            background: white;
-            padding: 25px;
-            border-radius: 14px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.10);
-        }
+body {
+    margin: 0;
+    padding: 30px 15px;
+    background: #e9eef5;
+    font-family: Arial, sans-serif;
+    color: #263445;
+}
 
-        h1 {
-            margin-top: 0;
-            font-size: 24px;
-        }
+.documento {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 45px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.10);
+}
 
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: 500;
-        }
+.cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 3px solid #16796e;
+    padding-bottom: 22px;
+    margin-bottom: 25px;
+}
 
-        input, textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
-            margin-bottom: 16px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-        }
+.logo {
+    width: 105px;
+    height: 105px;
+    object-fit: contain;
+}
 
-        textarea {
-            resize: vertical;
-            min-height: 90px;
-        }
+.identificacao h1 {
+    margin: 0;
+    font-size: 27px;
+    color: #126c63;
+}
 
-        button {
-            width: 100%;
-            padding: 13px;
-            margin-top: 8px;
-            border: none;
-            border-radius: 8px;
-            background: linear-gradient(90deg, #8525e8, #a020e8);
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
+.identificacao p {
+    margin: 6px 0;
+    color: #64748b;
+    font-size: 13px;
+}
 
-        button:hover {
-            opacity: 0.9;
-        }
+.titulo-documento {
+    text-align: center;
+    margin: 30px 0;
+}
 
-        #mensagem {
-            margin-top: 12px;
-            padding: 10px;
-            border-radius: 7px;
-            display: none;
-        }
-    </style>
+.titulo-documento h2 {
+    font-size: 23px;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+}
+
+.titulo-documento p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.secao {
+    margin: 25px 0;
+}
+
+.secao h3 {
+    background: #edf5f4;
+    border-left: 5px solid #16796e;
+    padding: 11px;
+    font-size: 15px;
+    color: #126c63;
+    margin-bottom: 15px;
+}
+
+.campo {
+    margin-bottom: 16px;
+}
+
+.campo label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #64748b;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+input, textarea {
+    width: 100%;
+    border: 1px solid #d8e0e8;
+    padding: 12px;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: #263445;
+    background: #fff;
+}
+
+textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+input[readonly] {
+    background: #f8fafc;
+}
+
+.linha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.aviso {
+    padding: 14px;
+    border: 1px solid #d8e0e8;
+    border-radius: 7px;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.6;
+}
+
+.assinaturas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    margin-top: 65px;
+    text-align: center;
+}
+
+.assinatura {
+    border-top: 1px solid #334155;
+    padding-top: 10px;
+    font-size: 12px;
+    color: #475569;
+}
+
+.rodape {
+    border-top: 1px solid #ddd;
+    margin-top: 45px;
+    padding-top: 15px;
+    text-align: center;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.acoes {
+    max-width: 850px;
+    margin: 20px auto;
+    display: flex;
+    gap: 12px;
+}
+
+.acoes button {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #16796e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.acoes button:last-child {
+    background: #7928e8;
+}
+
+#mensagem {
+    max-width: 850px;
+    margin: 10px auto;
+    padding: 12px;
+    border-radius: 7px;
+    display: none;
+}
+
+@media(max-width:600px) {
+    .documento {
+        padding: 22px;
+    }
+
+    .cabecalho {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .linha, .assinaturas {
+        grid-template-columns: 1fr;
+    }
+
+    .acoes {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .documento {
+        max-width: none;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .acoes, #mensagem {
+        display: none !important;
+    }
+
+    input, textarea {
+        border: none;
+        border-bottom: 1px solid #ddd;
+        padding: 7px 0;
+        background: white !important;
+        color: black;
+    }
+
+    textarea {
+        min-height: 55px;
+    }
+
+    .secao h3 {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .cabecalho {
+        break-inside: avoid;
+    }
+
+    .assinaturas {
+        break-inside: avoid;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="documento">
 
-    <h1>Alta do Paciente</h1>
+    <header class="cabecalho">
+
+        <img src="wg.png" alt="Logo Hospital Pro" class="logo">
+
+        <div class="identificacao">
+            <h1>HOSPITAL PRO</h1>
+            <p>Sistema de Gestão Hospitalar</p>
+            <p>Atendimento • Saúde • Cuidado</p>
+            <p>Documento oficial de registro de alta</p>
+        </div>
+
+    </header>
+
+    <div class="titulo-documento">
+        <h2>Relatório de Alta Médica</h2>
+        <p>Registro de encerramento do atendimento hospitalar</p>
+    </div>
 
     <form id="formAlta">
 
-        <label>Nome do Paciente:</label>
-        <input type="text" id="nome" required readonly>
+        <section class="secao">
 
-        <label>Diagnóstico:</label>
-        <textarea id="diagnostico"></textarea>
+            <h3>01. Identificação do paciente</h3>
 
-        <label>Data da Alta:</label>
-        <input type="date" id="dataAlta" required>
+            <div class="campo">
+                <label>Nome completo</label>
+                <input type="text" id="nome" readonly required>
+            </div>
 
-        <label>Medicação:</label>
-        <textarea id="medicacao"></textarea>
+            <div class="linha">
 
-        <label>Observações:</label>
-        <textarea id="observacoes"></textarea>
+                <div class="campo">
+                    <label>Data da alta</label>
+                    <input type="date" id="dataAlta" required>
+                </div>
 
-        <div id="mensagem"></div>
+                <div class="campo">
+                    <label>Classificação de risco</label>
+                    <input type="text" id="risco" readonly>
+                </div>
 
-        <button type="submit">Registrar Alta</button>
+            </div>
 
-        <button type="button" onclick="gerarPDF()">
-            📄 Baixar PDF da Alta
-        </button>
+        </section>
+
+        <section class="secao">
+
+            <h3>02. Informações clínicas da triagem</h3>
+
+            <div class="campo">
+                <label>Queixa / Sintomas apresentados</label>
+                <textarea id="sintoma" readonly></textarea>
+            </div>
+
+            <div class="linha">
+
+                <div class="campo">
+                    <label>Temperatura registrada</label>
+                    <input type="text" id="temperatura" readonly>
+                </div>
+
+                <div class="campo">
+                    <label>Alergias informadas</label>
+                    <input type="text" id="alergia" readonly>
+                </div>
+
+            </div>
+
+            <div class="campo">
+                <label>Observações da triagem</label>
+                <textarea id="observacaoTriagem" readonly></textarea>
+            </div>
+
+        </section>
+
+        <section class="secao">
+
+            <h3>03. Atendimento médico</h3>
+
+            <div class="campo">
+                <label>Diagnóstico médico</label>
+                <textarea id="diagnostico" placeholder="Diagnóstico informado pelo médico"></textarea>
+            </div>
+
+            <div class="campo">
+                <label>Medicação utilizada / prescrita</label>
+                <textarea id="medicacao" placeholder="Medicação e quantidade utilizada"></textarea>
+            </div>
+
+            <div class="campo">
+                <label>Observações médicas e orientações</label>
+                <textarea id="observacoes" placeholder="Orientações fornecidas ao paciente"></textarea>
+            </div>
+
+        </section>
+
+        <section class="secao">
+
+            <h3>04. Registro de alta</h3>
+
+            <div class="aviso">
+                Declaro que as informações deste documento correspondem
+                aos dados registrados durante o atendimento do paciente
+                no Hospital Pro.
+            </div>
+
+            <div class="assinaturas">
+
+                <div class="assinatura">
+                    Assinatura do médico responsável
+                </div>
+
+                <div class="assinatura">
+                    Assinatura do paciente / responsável
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="rodape">
+            HOSPITAL PRO — Sistema de Gestão Hospitalar<br>
+            Documento gerado pelo sistema de atendimento.
+        </footer>
 
     </form>
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<div id="mensagem"></div>
+
+<div class="acoes">
+
+    <button type="button" onclick="registrarAlta()">
+        ✓ Registrar Alta
+    </button>
+
+    <button type="button" onclick="gerarPDF()">
+        📄 Imprimir / Salvar PDF
+    </button>
+
+</div>
+
 <script src="alta.js"></script>
 
 </body>
