@@ -19,12 +19,9 @@ body{background:#f1f3f6;min-height:100vh;color:#fff;overflow:hidden}
 .logo-box{flex:1;background:#e8f0ff}.logo-text{color:#7928e8;font-weight:bold;text-transform:uppercase;font-size:clamp(18px,2vw,30px)}
 .aguardando{color:#6b7280}
 @keyframes flash{0%,100%{opacity:1}50%{opacity:.35}}.flash{animation:flash .5s ease 3}
-#btn-som{position:fixed;top:10px;right:10px;z-index:9999;background:#7928e8;color:white;border:none;padding:12px 18px;border-radius:999px;font-weight:bold;cursor:pointer;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-#btn-som.ativo{background:#16a34a}
 @media(max-width:600px){.tv-container{width:96vw;height:94vh;margin:3vh auto;gap:8px}.left-panel,.right-panel{gap:8px}.left-panel{width:38%}.right-panel{width:62%}.box{padding:8px;border-width:2px;border-radius:10px}}
 </style></head>
 <body>
-<button id="btn-som">🔊 ATIVAR SOM</button>
 <div class="tv-container">
 <div class="left-panel">
 <div class="box local-box"><div class="box-title" id="local-tipo">GUICHÊ</div><div class="local-number" id="local-numero">--</div></div>
@@ -35,44 +32,50 @@ body{background:#f1f3f6;min-height:100vh;color:#fff;overflow:hidden}
 <div class="box logo-box"><div class="logo-text">Sistema Hospitalar</div></div>
 </div></div>
 <script>
-let somAtivo = false;
 let ultimaChamadaKey = "";
-let vozesCarregadas = false;
+let audioCtx = null;
 
-const btnSom = document.getElementById("btn-som");
-btnSom.addEventListener("click", function() {
-  somAtivo = true;
-  btnSom.textContent = "✅ SOM ATIVADO";
-  btnSom.classList.add("ativo");
-  // Fala um teste para destravar o áudio do navegador
-  falar("Som ativado. Telão pronto para chamadas.");
+// Tenta destravar o áudio sozinho assim que abrir
+function destravarAudio() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    // Fala silenciosa para o navegador liberar a voz
+    if ("speechSynthesis" in window) {
+      const teste = new SpeechSynthesisUtterance(" ");
+      teste.volume = 0;
+      window.speechSynthesis.speak(teste);
+    }
+  } catch(e) {}
+}
+// Tenta destravar em qualquer interação, sem botão
+["click","touchstart","keydown","mousemove"].forEach(function(evt){
+  document.addEventListener(evt, destravarAudio, { once: false, passive: true });
 });
+destravarAudio();
 
-// Carrega as vozes em português
 function pegarVozPT() {
   const vozes = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  // Prefere voz pt-BR feminina
-  return vozes.find(v => v.lang === "pt-BR" && v.name.toLowerCase().includes("female")) ||
-         vozes.find(v => v.lang === "pt-BR") ||
+  return vozes.find(v => v.lang === "pt-BR") ||
          vozes.find(v => v.lang && v.lang.startsWith("pt")) ||
          null;
 }
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = function() { vozesCarregadas = true; };
-}
 
 function falar(texto) {
-  if (!somAtivo) return;
   if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel(); // Cancela fala anterior para não acumular
-  const fala = new SpeechSynthesisUtterance(texto);
-  fala.lang = "pt-BR";
-  fala.rate = 0.95; // Velocidade um pouco mais lenta para entender
-  fala.pitch = 1;
-  fala.volume = 1;
-  const voz = pegarVozPT();
-  if (voz) fala.voice = voz;
-  window.speechSynthesis.speak(fala);
+  try {
+    window.speechSynthesis.cancel();
+    const fala = new SpeechSynthesisUtterance(texto);
+    fala.lang = "pt-BR";
+    fala.rate = 0.95;
+    fala.pitch = 1;
+    fala.volume = 1;
+    const voz = pegarVozPT();
+    if (voz) fala.voice = voz;
+    window.speechSynthesis.speak(fala);
+  } catch(e) {}
 }
 
 async function atualizar() {
@@ -83,17 +86,12 @@ async function atualizar() {
     if (!c) return;
 
     const nomeEl = document.getElementById("patient-name");
-    const nomeAtual = nomeEl.textContent;
 
-    // Cria uma chave única para não repetir a mesma chamada
-    const chave = (c.id || "") + "|" + c.paciente + "|" + c.localTipo + "|" + c.localNumero;
-
-    // Se mudou o paciente, atualiza a tela
-    if (nomeAtual !== c.paciente) {
+    if (nomeEl.textContent !== c.paciente) {
       nomeEl.textContent = c.paciente;
       nomeEl.classList.remove("aguardando");
       nomeEl.classList.remove("flash");
-      void nomeEl.offsetWidth; // Reinicia animação
+      void nomeEl.offsetWidth;
       nomeEl.classList.add("flash");
       document.getElementById("local-tipo").textContent = c.localTipo;
       document.getElementById("local-numero").textContent = c.localNumero;
@@ -101,21 +99,28 @@ async function atualizar() {
 
     document.getElementById("history-list").innerHTML = (d.historico || []).map(h => `<li>${h.paciente} - ${h.localTipo} ${h.localNumero}</li>`).join("");
 
-    // SÓ FALA SE FOR CHAMADA NOVA
+    const chave = (c.id || "") + "|" + c.paciente + "|" + c.localTipo + "|" + c.localNumero;
+
     if (chave !== ultimaChamadaKey) {
       ultimaChamadaKey = chave;
-
-      // Não fala o "AGUARDANDO..." inicial
       if (c.paciente && c.paciente !== "AGUARDANDO...") {
+        destravarAudio();
         const localTipo = (c.localTipo || "GUICHÊ").toLowerCase();
         const textoFalar = `Paciente ${c.paciente}, por favor, dirija-se ao ${localTipo} ${c.localNumero}. Repetindo, ${c.paciente}, ${localTipo} ${c.localNumero}.`;
+        // Fala na hora, e tenta de novo em 1 segundo caso o navegador tenha bloqueado a primeira
         falar(textoFalar);
+        setTimeout(function(){ falar(textoFalar); }, 1000);
       }
     }
   } catch(e) {}
 }
+
+// Verifica a cada 2 segundos, igual você pediu
 setInterval(atualizar, 2000);
 atualizar();
+
+// Tenta falar assim que abrir, para já destravar
+setTimeout(destravarAudio, 500);
 </script>
 </body>
 </html>
